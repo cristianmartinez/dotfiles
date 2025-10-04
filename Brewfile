@@ -1,12 +1,7 @@
 # Brewfile - Homebrew dependencies
 # Install with: brew bundle
 
-# Taps
-tap "homebrew/bundle"
-tap "homebrew/cask-fonts"
-
 # CLI Tools
-brew "git"
 brew "fish"
 brew "lazygit"
 brew "direnv"
