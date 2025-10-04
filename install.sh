@@ -40,6 +40,11 @@ fi
 # -----------------------------------------------------
 green "Symlinking configurations..."
 
+# Git configuration
+if [ -f "$DOTFILES_DIR/config/git/gitconfig" ]; then
+  ln -sf "$DOTFILES_DIR/config/git/gitconfig" "$HOME/.gitconfig"
+fi
+
 # Claude Code settings
 CLAUDE_CONFIG_DIR="$HOME/.claude"
 mkdir -p "$CLAUDE_CONFIG_DIR"
@@ -106,11 +111,10 @@ mise use -g node@latest
 npm config set legacy-peer-deps true || true
 
 # -----------------------------------------------------
-# 7. Git configuration
+# 7. Additional Git configuration
 # -----------------------------------------------------
-green "Configuring Git..."
-git config --global pull.rebase true
-git config --global fetch.prune true
+green "Adding safe directories..."
+git config --global --add safe.directory /opt/homebrew || true
 
 # -----------------------------------------------------
 # 8. Brew group permissions
