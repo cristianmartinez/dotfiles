@@ -1,0 +1,18 @@
+# Fish shell
+config/fish/fish_variables
+config/fish/fishd.*
+
+# Backup files
+*.backup
+*.bak
+
+# OS files
+.DS_Store
+._*
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
