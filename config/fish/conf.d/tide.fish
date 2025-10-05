@@ -6,7 +6,7 @@ set -g tide_left_prompt_items 'os' 'pwd' 'git' 'newline' 'character'
 set -g tide_right_prompt_items 'status' 'cmd_duration' 'context' 'jobs' 'direnv' 'bun' 'node' 'python' 'rustc' 'java' 'php' 'pulumi' 'ruby' 'go' 'gcloud' 'kubectl' 'distrobox' 'toolbox' 'terraform' 'aws' 'nix_shell' 'crystal' 'elixir' 'zig' 'time' 'vi_mode'
 
 # Prompt style
-set -g tide_prompt_add_newline_before true
+set -g tide_prompt_add_newline_before false
 set -g tide_prompt_icon_connection '·'
 set -g tide_prompt_color_frame_and_connection 444444
 set -g tide_prompt_color_separator_same_color 949494

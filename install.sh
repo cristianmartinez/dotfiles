@@ -10,6 +10,30 @@ red() { printf "\033[0;31m%s\033[0m\n" "$*"; }
 green "==> Starting dotfiles setup"
 
 # -----------------------------------------------------
+# 0. Pre-flight checks
+# -----------------------------------------------------
+green "Running pre-flight checks..."
+
+# Check for Command Line Tools (needed for git)
+if ! xcode-select -p &>/dev/null; then
+  yellow "Command Line Tools not found. Installing..."
+  xcode-select --install
+  echo "Please wait for Command Line Tools installation to complete, then run this script again."
+  exit 0
+fi
+
+# Create ~/Applications directory for cask installations
+mkdir -p "$HOME/Applications"
+
+# Check internet connectivity
+if ! curl -s --connect-timeout 5 https://github.com >/dev/null; then
+  red "Cannot reach GitHub. Please check your internet connection."
+  exit 1
+fi
+
+green "Pre-flight checks passed!"
+
+# -----------------------------------------------------
 # 1. Local Homebrew bootstrap
 # -----------------------------------------------------
 LOCAL_BREW="$HOME/.homebrew"
@@ -30,14 +54,21 @@ brew update --force --quiet
 green "Adding Homebrew to shell profiles..."
 
 for SHELL_PROFILE in "$HOME/.zshrc" "$HOME/.bashrc" "$HOME/.bash_profile"; do
-  # Create profile if it doesn't exist
   touch "$SHELL_PROFILE"
 
-  if ! grep -q "\.homebrew/bin" "$SHELL_PROFILE" 2>/dev/null; then
-    echo '' >> "$SHELL_PROFILE"
-    echo '# Local Homebrew' >> "$SHELL_PROFILE"
-    echo 'export PATH="$HOME/.homebrew/bin:$PATH"' >> "$SHELL_PROFILE"
+  # Remove existing block if present, then add fresh one
+  if grep -q "#=== Dotfiles: Local Homebrew ===" "$SHELL_PROFILE" 2>/dev/null; then
+    sed -i.bak '/#=== Dotfiles: Local Homebrew ===/,/#=== End Dotfiles ===/d' "$SHELL_PROFILE"
   fi
+
+  # Add our marked block
+  cat >> "$SHELL_PROFILE" << 'EOF'
+
+#=== Dotfiles: Local Homebrew ===
+export PATH="$HOME/.homebrew/bin:$PATH"
+export HOMEBREW_CASK_OPTS="--appdir=$HOME/Applications --caskroom=$HOME/.homebrew/Caskroom"
+#=== End Dotfiles ===
+EOF
 done
 
 yellow "Added Homebrew to shell profiles"
@@ -84,6 +115,12 @@ fi
 
 # Generate gitconfig from template
 if [ -f "$DOTFILES_DIR/config/git/gitconfig" ]; then
+  # Backup existing .gitconfig if it exists and is not a symlink
+  if [ -f "$HOME/.gitconfig" ] && [ ! -L "$HOME/.gitconfig" ]; then
+    yellow "Backing up existing .gitconfig to .gitconfig.backup"
+    cp "$HOME/.gitconfig" "$HOME/.gitconfig.backup"
+  fi
+
   sed -e "s/__GIT_USER_NAME__/$GIT_USER_NAME/" \
       -e "s/__GIT_USER_EMAIL__/$GIT_USER_EMAIL/" \
       "$DOTFILES_DIR/config/git/gitconfig" > "$HOME/.gitconfig"
