@@ -14,6 +14,7 @@ brew "htop"
 brew "bat"
 brew "tmux"
 brew "httpie"
+cask "claude-code"
 
 # GUI Applications
 cask "visual-studio-code"

@@ -111,10 +111,9 @@ mise use -g node@latest
 npm config set legacy-peer-deps true || true
 
 # -----------------------------------------------------
-# 7. Additional Git configuration
+# 7. Git configuration complete
 # -----------------------------------------------------
-green "Adding safe directories..."
-git config --global --add safe.directory /opt/homebrew || true
+# All git config is handled via symlinked gitconfig
 
 # -----------------------------------------------------
 # 8. Brew group permissions
