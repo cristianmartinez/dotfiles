@@ -4,6 +4,7 @@
 # CLI Tools
 brew "fish"
 brew "lazygit"
+brew "neovim"
 brew "direnv"
 brew "awscli"
 brew "saml2aws"
