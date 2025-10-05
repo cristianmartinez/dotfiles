@@ -18,6 +18,7 @@ green "==> Starting dotfiles setup"
 "$DOTFILES_DIR/scripts/claude.sh"
 "$DOTFILES_DIR/scripts/fish.sh"
 "$DOTFILES_DIR/scripts/mise.sh"
+"$DOTFILES_DIR/scripts/macos.sh"
 
 green "✅ Dotfiles setup complete!"
 yellow "Next steps:"
