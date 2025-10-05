@@ -5,6 +5,7 @@
 brew "fish"
 brew "lazygit"
 brew "direnv"
+brew "awscli"
 brew "saml2aws"
 brew "mise"
 brew "jq"

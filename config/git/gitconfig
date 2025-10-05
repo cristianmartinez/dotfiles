@@ -1,6 +1,6 @@
 [user]
-	name = Cristian Martinez
-	email = dev.cmartinez@gmail.com
+	name = __GIT_USER_NAME__
+	email = __GIT_USER_EMAIL__
 
 [pull]
 	rebase = true

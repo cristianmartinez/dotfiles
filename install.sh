@@ -25,7 +25,37 @@ export HOMEBREW_CASK_OPTS="--appdir=$HOME/Applications --caskroom=$LOCAL_BREW/Ca
 brew update --force --quiet
 
 # -----------------------------------------------------
-# 2. Install packages from Brewfile
+# 2. Ensure Homebrew is in PATH for bash/zsh shells
+# -----------------------------------------------------
+green "Adding Homebrew to shell profiles..."
+
+for SHELL_PROFILE in "$HOME/.zshrc" "$HOME/.bashrc" "$HOME/.bash_profile"; do
+  # Create profile if it doesn't exist
+  touch "$SHELL_PROFILE"
+
+  if ! grep -q "\.homebrew/bin" "$SHELL_PROFILE" 2>/dev/null; then
+    echo '' >> "$SHELL_PROFILE"
+    echo '# Local Homebrew' >> "$SHELL_PROFILE"
+    echo 'export PATH="$HOME/.homebrew/bin:$PATH"' >> "$SHELL_PROFILE"
+  fi
+done
+
+yellow "Added Homebrew to shell profiles"
+
+# Source the active shell profile to apply immediately
+CURRENT_SHELL="$(basename "$SHELL")"
+if [ "$CURRENT_SHELL" = "zsh" ]; then
+  set +u
+  source "$HOME/.zshrc" 2>/dev/null || true
+  set -u
+elif [ "$CURRENT_SHELL" = "bash" ]; then
+  set +u
+  source "$HOME/.bashrc" 2>/dev/null || source "$HOME/.bash_profile" 2>/dev/null || true
+  set -u
+fi
+
+# -----------------------------------------------------
+# 3. Install packages from Brewfile
 # -----------------------------------------------------
 green "Installing packages from Brewfile..."
 if [ -f "$DOTFILES_DIR/Brewfile" ]; then
@@ -36,13 +66,28 @@ else
 fi
 
 # -----------------------------------------------------
-# 3. Symlink configurations
+# 4. Configure Git user settings
 # -----------------------------------------------------
-green "Symlinking configurations..."
+green "Configuring Git..."
 
-# Git configuration
+# Prompt for git user information if not already configured
+GIT_USER_NAME=$(git config --global user.name 2>/dev/null || echo "")
+GIT_USER_EMAIL=$(git config --global user.email 2>/dev/null || echo "")
+
+if [ -z "$GIT_USER_NAME" ]; then
+  read -p "Enter your Git name: " GIT_USER_NAME
+fi
+
+if [ -z "$GIT_USER_EMAIL" ]; then
+  read -p "Enter your Git email: " GIT_USER_EMAIL
+fi
+
+# Generate gitconfig from template
 if [ -f "$DOTFILES_DIR/config/git/gitconfig" ]; then
-  ln -sf "$DOTFILES_DIR/config/git/gitconfig" "$HOME/.gitconfig"
+  sed -e "s/__GIT_USER_NAME__/$GIT_USER_NAME/" \
+      -e "s/__GIT_USER_EMAIL__/$GIT_USER_EMAIL/" \
+      "$DOTFILES_DIR/config/git/gitconfig" > "$HOME/.gitconfig"
+  green "Git configuration created with user: $GIT_USER_NAME <$GIT_USER_EMAIL>"
 fi
 
 # Claude Code settings
@@ -66,31 +111,58 @@ fi
 
 ln -sf "$DOTFILES_DIR/config/fish/config.fish" "$FISH_CONFIG_DIR/config.fish"
 
+# Symlink custom functions (won't conflict with Fisher-managed plugins)
 if [ -d "$DOTFILES_DIR/config/fish/functions" ]; then
+  mkdir -p "$FISH_CONFIG_DIR/functions"
   for func in "$DOTFILES_DIR/config/fish/functions"/*.fish; do
-    [ -f "$func" ] && ln -sf "$func" "$FISH_CONFIG_DIR/functions/$(basename "$func")"
+    if [ -f "$func" ]; then
+      target="$FISH_CONFIG_DIR/functions/$(basename "$func")"
+      # Only symlink if target doesn't exist or is already a symlink
+      if [ ! -e "$target" ] || [ -L "$target" ]; then
+        ln -sf "$func" "$target"
+      else
+        yellow "Skipping $(basename "$func") - file exists and is not a symlink"
+      fi
+    fi
   done
 fi
 
+# Symlink conf.d configuration files
 if [ -d "$DOTFILES_DIR/config/fish/conf.d" ]; then
   mkdir -p "$FISH_CONFIG_DIR/conf.d"
   for conf in "$DOTFILES_DIR/config/fish/conf.d"/*.fish; do
-    [ -f "$conf" ] && ln -sf "$conf" "$FISH_CONFIG_DIR/conf.d/$(basename "$conf")"
+    if [ -f "$conf" ]; then
+      target="$FISH_CONFIG_DIR/conf.d/$(basename "$conf")"
+      # Only symlink if target doesn't exist or is already a symlink
+      if [ ! -e "$target" ] || [ -L "$target" ]; then
+        ln -sf "$conf" "$target"
+      else
+        yellow "Skipping $(basename "$conf") - file exists and is not a symlink"
+      fi
+    fi
   done
 fi
 
 # -----------------------------------------------------
-# 4. Install Fisher and plugins
+# 5. Install Fisher and plugins
 # -----------------------------------------------------
 green "Installing Fisher and plugins..."
-if ! command -v fisher >/dev/null 2>&1; then
+
+# Validate Fish is installed before running fish commands
+if ! command -v fish >/dev/null 2>&1; then
+  red "Fish shell not found! Please ensure Homebrew installation succeeded."
+  exit 1
+fi
+
+# Check if Fisher is installed (it's a Fish function, not a binary)
+if [ ! -f "$HOME/.config/fish/functions/fisher.fish" ]; then
   fish -c "curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher install jorgebucaran/fisher"
 fi
 
 fish -c "fisher install IlanCosman/tide@v6 jethrokuan/z" || true
 
 # -----------------------------------------------------
-# 5. Set Fish as default shell
+# 6. Set Fish as default shell
 # -----------------------------------------------------
 FISH_PATH="$LOCAL_BREW/bin/fish"
 if ! grep -q "$FISH_PATH" /etc/shells; then
@@ -104,26 +176,26 @@ if [ "$SHELL" != "$FISH_PATH" ]; then
 fi
 
 # -----------------------------------------------------
-# 6. Install Node.js via mise
+# 7. Install Node.js via mise
 # -----------------------------------------------------
 green "Installing latest Node.js via mise..."
 mise use -g node@latest
 npm config set legacy-peer-deps true || true
 
 # -----------------------------------------------------
-# 7. Git configuration complete
+# 8. Git configuration complete
 # -----------------------------------------------------
 # All git config is handled via symlinked gitconfig
 
 # -----------------------------------------------------
-# 8. Brew group permissions
+# 9. Brew group permissions
 # -----------------------------------------------------
 green "Setting up brew group permissions (requires admin password)"
 sudo dseditgroup -o create brew 2>/dev/null || true
 sudo dseditgroup -o edit -a "$(whoami)" -t user brew || true
 
 # -----------------------------------------------------
-# 9. Cleanup
+# 10. Cleanup
 # -----------------------------------------------------
 green "Running cleanup..."
 brew cleanup || true
@@ -131,6 +203,4 @@ brew cleanup || true
 green "✅ Dotfiles setup complete!"
 yellow "Next steps:"
 echo "  - Restart your terminal or run: exec fish"
-echo "  - Configure saml2aws with your credentials"
-echo "  - Review Git configuration if needed"
-echo "  - Run 'direnv allow' in project directories"
+echo "  - Run 'direnv allow' in project directories as needed"
