@@ -85,6 +85,23 @@ defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
 defaults write NSGlobalDomain KeyRepeat -int 2
 defaults write NSGlobalDomain InitialKeyRepeat -int 15
 
+# Change Spotlight keyboard shortcut to Alt+Space (Option+Space)
+# 64 = Show Spotlight search, 1572864 = Option modifier (2^20 + 2^19)
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 "
+  <dict>
+    <key>enabled</key><true/>
+    <key>value</key><dict>
+      <key>type</key><string>standard</string>
+      <key>parameters</key>
+      <array>
+        <integer>32</integer>
+        <integer>49</integer>
+        <integer>524288</integer>
+      </array>
+    </dict>
+  </dict>
+"
+
 yellow "Keyboard and trackpad settings applied"
 
 # -----------------------------------------------------
