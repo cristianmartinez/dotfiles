@@ -29,6 +29,7 @@ cask "google-chrome"
 cask "ghostty"
 cask "insomnia"
 cask "slack"
+cask "zoom"
 
 # Fonts
 cask "font-hack-nerd-font"
