@@ -38,20 +38,26 @@ prompt_for_profile() {
   local profile_num="$1"
   local default_name="$2"
   local default_email="$3"
+  local workspace_dir="$4"
 
   yellow "=== Folder-specific Profile $profile_num ==="
 
   read -p "Profile nickname (e.g., work, company, client): " NICKNAME
-  read -p "Folder path (e.g., ~/Code/work): " FOLDER
+  read -p "Folder name or full path [e.g., work or /path/to/work]: " FOLDER
+
+  # If it's just a name (no slashes), treat it as subfolder of workspace
+  if [[ "$FOLDER" != /* ]] && [[ "$FOLDER" != ~* ]]; then
+    FOLDER="$workspace_dir/$FOLDER"
+  else
+    # Expand tilde if present
+    FOLDER="${FOLDER/#\~/$HOME}"
+  fi
 
   read -p "Git name for this profile [$default_name]: " NAME
   NAME="${NAME:-$default_name}"
 
   read -p "Git email for this profile [$default_email]: " EMAIL
   EMAIL="${EMAIL:-$default_email}"
-
-  # Expand tilde in folder path
-  FOLDER="${FOLDER/#\~/$HOME}"
 
   # Create folder if it doesn't exist
   if [ ! -d "$FOLDER" ]; then
@@ -64,6 +70,18 @@ prompt_for_profile() {
 green "Configuring Git..."
 
 backup_gitconfig
+
+# Prompt for workspace directory
+echo ""
+read -p "Workspace directory (where your code lives) [~/Code]: " WORKSPACE_DIR
+WORKSPACE_DIR="${WORKSPACE_DIR:-$HOME/Code}"
+WORKSPACE_DIR="${WORKSPACE_DIR/#\~/$HOME}"
+
+# Create workspace directory if it doesn't exist
+if [ ! -d "$WORKSPACE_DIR" ]; then
+  yellow "Creating workspace directory: $WORKSPACE_DIR"
+  mkdir -p "$WORKSPACE_DIR"
+fi
 
 # Prompt for default profile (used for all repos not matching specific folders)
 echo ""
@@ -91,7 +109,7 @@ while [[ "$CONTINUE" =~ ^[yY]$ ]]; do
   PROFILE_COUNT=$((PROFILE_COUNT + 1))
   echo ""
 
-  prompt_for_profile "$PROFILE_COUNT" "$DEFAULT_NAME" "$DEFAULT_EMAIL"
+  prompt_for_profile "$PROFILE_COUNT" "$DEFAULT_NAME" "$DEFAULT_EMAIL" "$WORKSPACE_DIR"
 
   # Store profile data
   PROFILE_NICKNAMES+=("$NICKNAME")
