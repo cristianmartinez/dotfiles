@@ -1,7 +1,3 @@
-[user]
-	name = __GIT_USER_NAME__
-	email = __GIT_USER_EMAIL__
-
 [pull]
 	rebase = true
 
