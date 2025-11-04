@@ -19,7 +19,7 @@ scripts/
   ├── preflight.sh     # Pre-flight checks (Command Line Tools, connectivity, ~/Applications)
   ├── homebrew.sh      # Homebrew bootstrap + brew bundle + permissions
   ├── shell.sh         # Bash/Zsh profile setup with annotated blocks
-  ├── git.sh           # Git config from template (prompts for user info)
+  ├── git.sh           # Git multi-profile setup (prompts for profiles, creates folders)
   ├── claude.sh        # Claude Code settings symlink
   ├── fish.sh          # Fish shell + Fisher + plugins + set as default
   └── mise.sh          # Node.js installation via mise
@@ -46,10 +46,13 @@ Scripts detect existing blocks and replace content between markers, ensuring saf
 
 ### Configuration as Templates
 
-**Git config** (`config/git/gitconfig`):
-- Uses placeholders: `__GIT_USER_NAME__`, `__GIT_USER_EMAIL__`
-- `scripts/git.sh` prompts for values and generates final `.gitconfig` via `sed`
-- Backs up existing `.gitconfig` before overwriting
+**Git config** (multi-profile with shared base):
+- Base config (`config/git/gitconfig`) symlinked to `~/.gitconfig-base`
+- All profiles include the base config first, then override user identity
+- `scripts/git.sh` creates `~/.gitconfig-default` and `~/.gitconfig-{nickname}` for each profile
+- Main `~/.gitconfig` includes default profile + `includeIf` conditionals for folder-specific profiles
+- Each profile gets its own folder (created if needed) and Git identity
+- Editing base config in dotfiles repo affects all profiles immediately
 
 **Fish config** (`config/fish/`):
 - Symlinked (not copied), so edits in repo reflect immediately
@@ -105,9 +108,17 @@ git pull
 - Profiles sourced after modification to apply immediately in current session
 
 ### Git Configuration
-- Template uses `__PLACEHOLDERS__` replaced at install time
-- Prompts check `git config --global` first (skip if already set)
+- **Base config inheritance**: All profiles extend `~/.gitconfig-base` (symlinked from dotfiles)
+- **Default profile**: Prompts for default Git name/email (used for all repos not in specific folders)
+- **Folder-specific profiles**: Optional per-folder identities with nickname, path, name, and email
+- **Profile structure**:
+  - `~/.gitconfig-base` → symlink to `config/git/gitconfig` (aliases, settings)
+  - `~/.gitconfig-default` → includes base + default user identity
+  - `~/.gitconfig-{nickname}` → includes base + profile-specific user identity
+  - `~/.gitconfig` → includes default + conditional includes for folder-specific profiles
+- Automatically creates profile folders if they don't exist
 - Always backs up existing `.gitconfig` to `.gitconfig.backup`
+- Interactive prompt: adds profiles one at a time, asks "Add another?" after each
 
 ### Pre-flight Checks
 - Command Line Tools: Exits with code 0 if installation needed (user must re-run)
