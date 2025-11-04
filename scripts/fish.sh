@@ -20,22 +20,6 @@ fi
 
 ln -sf "$DOTFILES_DIR/config/fish/config.fish" "$FISH_CONFIG_DIR/config.fish"
 
-# Symlink custom functions (won't conflict with Fisher-managed plugins)
-if [ -d "$DOTFILES_DIR/config/fish/functions" ]; then
-  mkdir -p "$FISH_CONFIG_DIR/functions"
-  for func in "$DOTFILES_DIR/config/fish/functions"/*.fish; do
-    if [ -f "$func" ]; then
-      target="$FISH_CONFIG_DIR/functions/$(basename "$func")"
-      # Only symlink if target doesn't exist or is already a symlink
-      if [ ! -e "$target" ] || [ -L "$target" ]; then
-        ln -sf "$func" "$target"
-      else
-        yellow "Skipping $(basename "$func") - file exists and is not a symlink"
-      fi
-    fi
-  done
-fi
-
 # Symlink conf.d configuration files
 if [ -d "$DOTFILES_DIR/config/fish/conf.d" ]; then
   mkdir -p "$FISH_CONFIG_DIR/conf.d"
