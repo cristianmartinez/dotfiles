@@ -1,42 +1,22 @@
-# Fish Shell Configuration
+# Fish Shell Interactive Configuration
+# Only loaded for interactive shells
+# For environment variables and tool paths, see conf.d/env.fish
 
 # ============================================================
-# PATH Configuration
-# ============================================================
-set -gx PATH $HOME/.local/bin $PATH
-set -gx PATH $HOME/.homebrew/bin $PATH
-
-# ============================================================
-# Environment Variables
+# Interactive Environment Variables
 # ============================================================
 set -gx EDITOR code
 
-# Homebrew cask options for local install:
-# - Install GUI apps to ~/Applications instead of /Applications (no sudo needed)
-# - Store casks in local Homebrew directory instead of system-wide
-set -gx HOMEBREW_CASK_OPTS "--appdir=$HOME/Applications --caskroom=$HOME/.homebrew/Caskroom"
-
 # ============================================================
-# Tool Integrations
-# ============================================================
-# direnv - Load environment variables per directory
-if command -v direnv >/dev/null
-    direnv hook fish | source
-end
-
-# mise (formerly rtx) - Runtime version manager
-if command -v mise >/dev/null
-    mise activate fish | source
-end
-
-# ============================================================
-# Aliases
+# Aliases (Interactive only)
 # ============================================================
 alias lg lazygit
 alias gc "git commit"
 alias gp "git push"
 alias gs "git status"
 alias gd "git diff"
+alias gco "git checkout"
+alias gpl "git pull"
 
 # ============================================================
 # Fisher Plugins
@@ -45,3 +25,6 @@ alias gd "git diff"
 # - jorgebucaran/fisher (plugin manager)
 # - IlanCosman/tide@v6 (prompt)
 # - jethrokuan/z (directory jumping)
+
+# Note: PATH, Homebrew config, mise, and direnv are now in conf.d/env.fish
+# This ensures they work in ALL shells (interactive + non-interactive)

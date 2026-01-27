@@ -18,9 +18,9 @@ scripts/
   ├── utils.sh         # Shared functions (green, yellow, red) and vars (DOTFILES_DIR, LOCAL_BREW)
   ├── preflight.sh     # Pre-flight checks (Command Line Tools, connectivity, ~/Applications)
   ├── homebrew.sh      # Homebrew bootstrap + brew bundle + permissions
-  ├── shell.sh         # Bash/Zsh profile setup with annotated blocks
+  ├── shell.sh         # Shell setup: Zsh (symlinks), Bash (annotated blocks)
   ├── git.sh           # Git multi-profile setup (prompts for profiles, creates folders)
-  ├── claude.sh        # Claude Code settings symlink
+  ├── claude.sh        # Claude Code config symlinks (CLAUDE.md, settings.json, skills/)
   ├── fish.sh          # Fish shell + Fisher + plugins + set as default
   └── mise.sh          # Node.js installation via mise
 ```
@@ -54,11 +54,68 @@ Scripts detect existing blocks and replace content between markers, ensuring saf
 - Each profile gets its own folder (created if needed) and Git identity
 - Editing base config in dotfiles repo affects all profiles immediately
 
+**Zsh config** (`config/zsh/`):
+- Symlinked to `~/.zshenv` and `~/.zshrc`
+- `zshenv`: Environment setup (PATH, Homebrew, mise, direnv) - loaded by ALL shells
+- `zshrc`: Interactive-only settings (aliases, prompt, history, completion)
+
 **Fish config** (`config/fish/`):
 - Symlinked (not copied), so edits in repo reflect immediately
-- `config.fish`: Main Fish configuration
+- `conf.d/env.fish`: Environment setup (PATH, Homebrew, mise, direnv) - loaded by ALL shells
+- `config.fish`: Interactive-only settings (aliases, editor)
 - `conf.d/tide.fish`: Tide prompt settings (uses `set -g`, not `set -U`)
 - `functions/`: Custom functions (symlinked individually, won't conflict with Fisher)
+
+**Claude Code config** (`config/claude/`):
+- Symlinked to `~/.claude/`
+- `CLAUDE.md`: Global instructions for all projects
+- `settings.json`: Claude Code settings
+- `skills/`: Global skills directory
+  - Each skill is a subdirectory with `SKILL.md` file
+  - Skills extend Claude's capabilities with reusable task modules
+  - Invoke with `/skill-name` or let Claude auto-trigger
+  - Example: `skills/explain-code/SKILL.md`
+
+### Shell Configuration: Interactive vs Non-Interactive
+
+**Critical concept**: Shells run in two modes with different config loading:
+
+**Zsh loading order:**
+| File | Interactive | Non-Interactive (Claude Code, scripts, CI/CD) |
+|------|------------|-----------------------------------------------|
+| `~/.zshenv` | ✅ Always | ✅ Always |
+| `~/.zprofile` | ✅ Login only | ❌ No |
+| `~/.zshrc` | ✅ Yes | ❌ No |
+| `~/.zlogin` | ✅ Login only | ❌ No |
+
+**Fish loading order:**
+| File | Interactive | Non-Interactive (Claude Code, scripts, CI/CD) |
+|------|------------|-----------------------------------------------|
+| `conf.d/*.fish` | ✅ Always | ✅ Always |
+| `config.fish` | ✅ Yes | ❌ No |
+
+**Configuration placement rules:**
+
+**Must be in environment files** (`~/.zshenv`, `conf.d/env.fish`):
+- PATH configuration
+- Tool activations (mise, direnv, nvm, rbenv, etc.)
+- Environment variables (JAVA_HOME, NODE_ENV, etc.)
+- Homebrew configuration
+- **Anything needed for non-interactive execution**
+
+**Can be in interactive files** (`~/.zshrc`, `config.fish`):
+- Aliases
+- Prompts (oh-my-zsh, starship, tide, powerlevel10k)
+- Key bindings
+- Completion settings
+- History configuration
+
+**Why this matters:**
+- Claude Code's Bash tool executes commands in non-interactive shells
+- CI/CD systems use non-interactive shells
+- Scripts use non-interactive shells by default
+- If mise is only in `~/.zshrc`, commands like `./gradlew` fail with "Unable to locate a Java Runtime"
+- Moving mise to `~/.zshenv` makes it work everywhere without workarounds
 
 ### Homebrew: Local Install
 
@@ -103,8 +160,12 @@ git pull
   - Dotfiles Tide config should match actual shell settings
 
 ### Shell Profile Updates
-- Scripts check for existing annotated blocks before adding
-- `sed -i.bak` creates backups (`.bak` files not cleaned up automatically)
+- **Zsh**: Symlinked approach - `~/.zshenv` and `~/.zshrc` link to `config/zsh/` files
+  - Backs up existing files to `.backup` before symlinking
+  - Changes in repo reflect immediately (no reinstall needed)
+- **Bash**: Annotated block approach (for compatibility)
+  - Scripts check for existing blocks before adding
+  - `sed -i.bak` creates backups (`.bak` files not cleaned up automatically)
 - Profiles sourced after modification to apply immediately in current session
 
 ### Git Configuration

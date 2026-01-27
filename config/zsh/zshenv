@@ -1,0 +1,30 @@
+# Zsh Environment Configuration
+# Loaded by ALL zsh shells (interactive + non-interactive)
+# This ensures tools work in terminal, Claude Code, scripts, and CI/CD
+
+# ============================================================
+# PATH Configuration
+# ============================================================
+export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.homebrew/bin:$PATH"
+
+# ============================================================
+# Environment Variables
+# ============================================================
+# Homebrew cask options for local install:
+# - Install GUI apps to ~/Applications instead of /Applications (no sudo needed)
+# - Store casks in local Homebrew directory instead of system-wide
+export HOMEBREW_CASK_OPTS="--appdir=$HOME/Applications --caskroom=$HOME/.homebrew/Caskroom"
+
+# ============================================================
+# Tool Integrations (Required for non-interactive shells)
+# ============================================================
+# mise (runtime version manager) - MUST be in .zshenv for Claude Code
+if command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate zsh)"
+fi
+
+# direnv - Load environment variables per directory
+if command -v direnv >/dev/null 2>&1; then
+  eval "$(direnv hook zsh)"
+fi
