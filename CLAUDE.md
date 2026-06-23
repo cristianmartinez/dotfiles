@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository Purpose
 
-Personal macOS dotfiles for automated development environment setup. Installs Homebrew locally (no sudo for packages), configures Fish shell, and sets up development tools.
+Personal macOS dotfiles for automated development environment setup. Installs Homebrew with the official installer, configures Fish shell, and sets up development tools.
 
 ## Architecture
 
@@ -13,22 +13,25 @@ Personal macOS dotfiles for automated development environment setup. Installs Ho
 Installation is split into independent, idempotent scripts:
 
 ```
-install.sh              # Orchestrator - runs all scripts in order
+install.sh              # Orchestrator - runs selected scripts in order
 scripts/
-  ├── utils.sh         # Shared functions (green, yellow, red) and vars (DOTFILES_DIR, LOCAL_BREW)
-  ├── preflight.sh     # Pre-flight checks (Command Line Tools, connectivity, ~/Applications)
-  ├── homebrew.sh      # Homebrew bootstrap + brew bundle + permissions
+  ├── utils.sh         # Shared functions (green, yellow, red) and vars (DOTFILES_DIR)
+  ├── preflight.sh     # Pre-flight checks (Command Line Tools, connectivity)
+  ├── homebrew.sh      # Homebrew bootstrap + brew bundle
   ├── shell.sh         # Shell setup: Zsh (symlinks), Bash (annotated blocks)
   ├── git.sh           # Git multi-profile setup (prompts for profiles, creates folders)
   ├── claude.sh        # Claude Code config symlinks (CLAUDE.md, settings.json, skills/)
   ├── fish.sh          # Fish shell + Fisher + plugins + set as default
-  └── mise.sh          # Node.js installation via mise
+  ├── mise.sh          # Node.js installation via mise
+  └── macos.sh         # macOS system preferences (opt-in via --with-macos)
 ```
 
 **Key principles:**
 - Each script sources `scripts/utils.sh` for shared utilities
 - Scripts can be run independently: `./scripts/fish.sh`
-- Full install: `./install.sh` (runs all scripts)
+- Default install: `./install.sh` (runs setup scripts, skips macOS preferences)
+- Safer first pass: `./install.sh --core` (skips Git profile prompts and macOS preferences)
+- macOS preferences are opt-in: `./install.sh --with-macos`
 - All scripts use `set -euo pipefail` for safety
 
 ### Annotated Configuration Blocks
@@ -36,9 +39,12 @@ scripts/
 Shell profiles use marked blocks for idempotent updates:
 
 ```bash
-#=== Dotfiles: Local Homebrew ===
-export PATH="$HOME/.homebrew/bin:$PATH"
-export HOMEBREW_CASK_OPTS="--appdir=$HOME/Applications --caskroom=$HOME/.homebrew/Caskroom"
+#=== Dotfiles: Homebrew ===
+if [ -x /opt/homebrew/bin/brew ]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [ -x /usr/local/bin/brew ]; then
+  eval "$(/usr/local/bin/brew shellenv)"
+fi
 #=== End Dotfiles ===
 ```
 
@@ -117,17 +123,27 @@ Scripts detect existing blocks and replace content between markers, ensuring saf
 - If mise is only in `~/.zshrc`, commands like `./gradlew` fail with "Unable to locate a Java Runtime"
 - Moving mise to `~/.zshenv` makes it work everywhere without workarounds
 
-### Homebrew: Local Install
+### Homebrew
 
-- Installs to `~/.homebrew` (not `/opt/homebrew` or `/usr/local`)
-- GUI apps to `~/Applications` (no sudo needed)
-- Requires `HOMEBREW_CASK_OPTS` set in all shell profiles
+- Installs with Homebrew's official installer when `brew` is missing
+- Uses `brew shellenv` for the default prefix (`/opt/homebrew` on Apple Silicon, `/usr/local` on Intel)
+- Leaves cask app and caskroom locations at Homebrew defaults
 
 ## Common Commands
 
-**Full installation:**
+**Default installation:**
 ```bash
 ./install.sh
+```
+
+**Safer first pass:**
+```bash
+./install.sh --core
+```
+
+**Apply macOS preferences:**
+```bash
+./install.sh --with-macos
 ```
 
 **Re-run specific components:**
@@ -161,7 +177,7 @@ git pull
 
 ### Shell Profile Updates
 - **Zsh**: Symlinked approach - `~/.zshenv` and `~/.zshrc` link to `config/zsh/` files
-  - Backs up existing files to `.backup` before symlinking
+  - Backs up existing files with timestamped `.backup.YYYYMMDD_HHMMSS` suffixes before symlinking
   - Changes in repo reflect immediately (no reinstall needed)
 - **Bash**: Annotated block approach (for compatibility)
   - Scripts check for existing blocks before adding
@@ -178,20 +194,19 @@ git pull
   - `~/.gitconfig-{nickname}` → includes base + profile-specific user identity
   - `~/.gitconfig` → includes default + conditional includes for folder-specific profiles
 - Automatically creates profile folders if they don't exist
-- Always backs up existing `.gitconfig` to `.gitconfig.backup`
+- Backs up existing non-symlink `.gitconfig` to `.gitconfig.backup.YYYYMMDD_HHMMSS`
 - Interactive prompt: adds profiles one at a time, asks "Add another?" after each
 
 ### Pre-flight Checks
 - Command Line Tools: Exits with code 0 if installation needed (user must re-run)
-- GitHub connectivity: Required for Homebrew clone and Fisher installation
-- `~/Applications`: Created before cask installations to avoid sudo prompts
+- GitHub connectivity: Required for Homebrew installation and Fisher installation
 
 ## Modifying Installation Scripts
 
 When editing installation scripts:
 1. Source `scripts/utils.sh` at the top
 2. Use `green`, `yellow`, `red` for colored output
-3. Use `$DOTFILES_DIR` and `$LOCAL_BREW` variables
+3. Use `$DOTFILES_DIR` for repository-relative paths
 4. Ensure idempotency (safe to run multiple times)
 5. End with success message: `green "✅ Component configured!"`
 6. Use `set -euo pipefail` for error handling

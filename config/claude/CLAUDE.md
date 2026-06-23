@@ -18,7 +18,7 @@
 
 - Primary shell: Fish (not Bash)
 - Terminal: Ghostty
-- Package manager: Homebrew (local install at ~/.homebrew)
+- Package manager: Homebrew (official default prefix)
 - Version manager: mise
 - Git: Always use rebase on pull (`pull.rebase true`)
 

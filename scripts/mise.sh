@@ -15,6 +15,5 @@ if ! command -v mise >/dev/null 2>&1; then
 fi
 
 mise use -g node@latest
-npm config set legacy-peer-deps true || true
 
 green "✅ Node.js installed via mise!"

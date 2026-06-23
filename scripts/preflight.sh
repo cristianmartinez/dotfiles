@@ -16,9 +16,6 @@ if ! xcode-select -p &>/dev/null; then
   exit 0
 fi
 
-# Create ~/Applications directory for cask installations
-mkdir -p "$HOME/Applications"
-
 # Check internet connectivity
 if ! curl -s --connect-timeout 5 https://github.com >/dev/null; then
   red "Cannot reach GitHub. Please check your internet connection."

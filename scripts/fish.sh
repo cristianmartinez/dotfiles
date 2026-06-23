@@ -14,8 +14,9 @@ mkdir -p "$FISH_CONFIG_DIR"
 
 # Backup existing config.fish if it's not a symlink
 if [ -f "$FISH_CONFIG_DIR/config.fish" ] && [ ! -L "$FISH_CONFIG_DIR/config.fish" ]; then
-  yellow "Backing up existing config.fish to config.fish.backup"
-  mv "$FISH_CONFIG_DIR/config.fish" "$FISH_CONFIG_DIR/config.fish.backup"
+  FISH_CONFIG_BACKUP="$(backup_path "$FISH_CONFIG_DIR/config.fish")"
+  yellow "Backing up existing config.fish to $FISH_CONFIG_BACKUP"
+  mv "$FISH_CONFIG_DIR/config.fish" "$FISH_CONFIG_BACKUP"
 fi
 
 ln -sf "$DOTFILES_DIR/config/fish/config.fish" "$FISH_CONFIG_DIR/config.fish"
@@ -53,7 +54,7 @@ fi
 fish -c "fisher install IlanCosman/tide@v6 jethrokuan/z" || true
 
 # Set Fish as default shell
-FISH_PATH="$LOCAL_BREW/bin/fish"
+FISH_PATH="$(command -v fish)"
 if ! grep -q "$FISH_PATH" /etc/shells; then
   green "Adding Fish to /etc/shells..."
   echo "$FISH_PATH" | sudo tee -a /etc/shells

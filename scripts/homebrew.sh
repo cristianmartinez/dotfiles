@@ -7,18 +7,34 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/utils.sh"
 
 # -----------------------------------------------------
-# Local Homebrew bootstrap
+# Homebrew bootstrap
 # -----------------------------------------------------
-if [ ! -d "$LOCAL_BREW" ]; then
-  green "Installing local Homebrew..."
-  git clone https://github.com/Homebrew/brew "$LOCAL_BREW"
+if ! command -v brew >/dev/null 2>&1; then
+  if [ -x /opt/homebrew/bin/brew ]; then
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+  elif [ -x /usr/local/bin/brew ]; then
+    eval "$(/usr/local/bin/brew shellenv)"
+  else
+    green "Installing Homebrew..."
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  fi
 else
-  yellow "Homebrew already installed in $LOCAL_BREW"
+  yellow "Homebrew already installed"
 fi
 
-export PATH="$LOCAL_BREW/bin:$PATH"
-export HOMEBREW_CASK_OPTS="--appdir=$HOME/Applications --caskroom=$LOCAL_BREW/Caskroom"
-brew update --force --quiet
+if [ -x /opt/homebrew/bin/brew ]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [ -x /usr/local/bin/brew ]; then
+  eval "$(/usr/local/bin/brew shellenv)"
+fi
+
+if ! command -v brew >/dev/null 2>&1; then
+  red "Homebrew installation finished, but brew is still not available on PATH."
+  red "Open a new terminal or add Homebrew shellenv to your shell, then re-run this script."
+  exit 1
+fi
+
+brew update
 
 # -----------------------------------------------------
 # Install packages from Brewfile
@@ -30,13 +46,6 @@ else
   red "Brewfile not found!"
   exit 1
 fi
-
-# -----------------------------------------------------
-# Brew group permissions
-# -----------------------------------------------------
-green "Setting up brew group permissions (requires admin password)"
-sudo dseditgroup -o create brew 2>/dev/null || true
-sudo dseditgroup -o edit -a "$(whoami)" -t user brew || true
 
 # Cleanup
 green "Running cleanup..."

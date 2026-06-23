@@ -15,13 +15,15 @@ green "Setting up Zsh configuration..."
 
 # Backup existing configs if they exist and aren't symlinks
 if [ -f "$HOME/.zshenv" ] && [ ! -L "$HOME/.zshenv" ]; then
-  yellow "Backing up existing ~/.zshenv to ~/.zshenv.backup"
-  mv "$HOME/.zshenv" "$HOME/.zshenv.backup"
+  ZSHENV_BACKUP="$(backup_path "$HOME/.zshenv")"
+  yellow "Backing up existing ~/.zshenv to $ZSHENV_BACKUP"
+  mv "$HOME/.zshenv" "$ZSHENV_BACKUP"
 fi
 
 if [ -f "$HOME/.zshrc" ] && [ ! -L "$HOME/.zshrc" ]; then
-  yellow "Backing up existing ~/.zshrc to ~/.zshrc.backup"
-  mv "$HOME/.zshrc" "$HOME/.zshrc.backup"
+  ZSHRC_BACKUP="$(backup_path "$HOME/.zshrc")"
+  yellow "Backing up existing ~/.zshrc to $ZSHRC_BACKUP"
+  mv "$HOME/.zshrc" "$ZSHRC_BACKUP"
 fi
 
 # Symlink zsh configs
@@ -41,13 +43,20 @@ for BASH_PROFILE in "$HOME/.bashrc" "$HOME/.bash_profile"; do
   if grep -q "#=== Dotfiles: Local Homebrew ===" "$BASH_PROFILE" 2>/dev/null; then
     sed -i.bak '/#=== Dotfiles: Local Homebrew ===/,/#=== End Dotfiles ===/d' "$BASH_PROFILE"
   fi
+  if grep -q "#=== Dotfiles: Homebrew ===" "$BASH_PROFILE" 2>/dev/null; then
+    sed -i.bak '/#=== Dotfiles: Homebrew ===/,/#=== End Dotfiles ===/d' "$BASH_PROFILE"
+  fi
 
   cat >> "$BASH_PROFILE" << 'EOF'
 
-#=== Dotfiles: Local Homebrew ===
+#=== Dotfiles: Homebrew ===
 export PATH="$HOME/.local/bin:$PATH"
-export PATH="$HOME/.homebrew/bin:$PATH"
-export HOMEBREW_CASK_OPTS="--appdir=$HOME/Applications --caskroom=$HOME/.homebrew/Caskroom"
+
+if [ -x /opt/homebrew/bin/brew ]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [ -x /usr/local/bin/brew ]; then
+  eval "$(/usr/local/bin/brew shellenv)"
+fi
 
 # mise activation
 if command -v mise >/dev/null 2>&1; then

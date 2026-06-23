@@ -10,10 +10,16 @@ cd ~/.dotfiles
 ./install.sh
 ```
 
+For a first pass that skips Git profile prompts and macOS preference changes:
+
+```bash
+./install.sh --core
+```
+
 ## What's Included
 
 ### Package Manager
-- **Homebrew** (local install at `~/.homebrew`)
+- **Homebrew** (default install location: `/opt/homebrew` on Apple Silicon, `/usr/local` on Intel)
 
 ### Shell
 - **Fish** shell with:
@@ -25,7 +31,6 @@ cd ~/.dotfiles
 - `git`
 - `lazygit`
 - `direnv`
-- `saml2aws`
 - `mise` (runtime version manager)
 
 ### Claude Code
@@ -78,7 +83,7 @@ cd ~/.dotfiles
 
 ### Initial Setup
 Run `./install.sh` to:
-1. Install local Homebrew
+1. Install Homebrew if needed
 2. Install all packages from Brewfile
 3. Symlink Fish configuration
 4. Install Fisher and plugins
@@ -86,11 +91,22 @@ Run `./install.sh` to:
 6. Install latest Node.js via mise
 7. Configure Git defaults
 
+macOS preference changes are skipped by default. Run `./install.sh --with-macos` when you want to apply Dock, Finder, keyboard, screenshot, and security settings.
+
+### Install Options
+
+```bash
+./install.sh --core          # Skip Git profile prompts and macOS preferences
+./install.sh --with-macos    # Also apply macOS system preferences
+./install.sh --no-git        # Skip Git profile setup
+./install.sh --no-fish       # Skip Fish setup and default shell change
+./install.sh --no-homebrew   # Skip Homebrew and Brewfile packages
+```
+
 ### Manual Steps
 After installation:
 1. Restart terminal or run `exec fish`
-2. Configure `saml2aws` with your credentials
-3. Run `direnv allow` in project directories that use it
+2. Run `direnv allow` in project directories that use it
 
 ### Updating
 ```bash
@@ -175,9 +191,10 @@ Without this separation, commands like `./gradlew` fail in Claude Code with "Una
 
 ## Notes
 
-- Homebrew is installed locally to `~/.homebrew` (not system-wide)
-- Applications install to `~/Applications`
+- Homebrew uses the official default install location
+- Applications install to Homebrew's default cask location
 - Shell configurations are symlinked (changes in dotfiles reflect immediately)
+- Existing config files are backed up with timestamped `.backup.YYYYMMDD_HHMMSS` suffixes
 - Zsh configs: `~/.zshenv` → `config/zsh/zshenv`, `~/.zshrc` → `config/zsh/zshrc`
 - Fish configs: `~/.config/fish/` → `config/fish/`
 - Claude Code: `~/.claude/` → `config/claude/` (CLAUDE.md, settings.json, skills/)

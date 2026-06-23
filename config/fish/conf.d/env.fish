@@ -6,15 +6,16 @@
 # PATH Configuration
 # ============================================================
 set -gx PATH $HOME/.local/bin $PATH
-set -gx PATH $HOME/.homebrew/bin $PATH
+
+if test -x /opt/homebrew/bin/brew
+    /opt/homebrew/bin/brew shellenv | source
+else if test -x /usr/local/bin/brew
+    /usr/local/bin/brew shellenv | source
+end
 
 # ============================================================
 # Environment Variables
 # ============================================================
-# Homebrew cask options for local install:
-# - Install GUI apps to ~/Applications instead of /Applications (no sudo needed)
-# - Store casks in local Homebrew directory instead of system-wide
-set -gx HOMEBREW_CASK_OPTS "--appdir=$HOME/Applications --caskroom=$HOME/.homebrew/Caskroom"
 
 # ============================================================
 # Tool Integrations (Required for non-interactive shells)

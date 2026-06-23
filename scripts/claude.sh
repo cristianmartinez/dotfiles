@@ -28,8 +28,9 @@ fi
 if [ -d "$DOTFILES_DIR/config/claude/skills" ]; then
   # Backup existing skills if it's not a symlink
   if [ -e "$CLAUDE_CONFIG_DIR/skills" ] && [ ! -L "$CLAUDE_CONFIG_DIR/skills" ]; then
-    yellow "Backing up existing skills directory to ~/.claude/skills.backup"
-    mv "$CLAUDE_CONFIG_DIR/skills" "$CLAUDE_CONFIG_DIR/skills.backup"
+    SKILLS_BACKUP="$(backup_path "$CLAUDE_CONFIG_DIR/skills")"
+    yellow "Backing up existing skills directory to $SKILLS_BACKUP"
+    mv "$CLAUDE_CONFIG_DIR/skills" "$SKILLS_BACKUP"
   fi
 
   ln -sf "$DOTFILES_DIR/config/claude/skills" "$CLAUDE_CONFIG_DIR/skills"
