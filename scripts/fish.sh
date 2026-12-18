@@ -21,6 +21,16 @@ fi
 
 ln -sf "$DOTFILES_DIR/config/fish/config.fish" "$FISH_CONFIG_DIR/config.fish"
 
+# Keep the Rex prompt separate from any global Starship configuration.
+mkdir -p "$HOME/.config/rex"
+REX_PROMPT="$HOME/.config/rex/starship.toml"
+if [ -f "$REX_PROMPT" ] && [ ! -L "$REX_PROMPT" ]; then
+  REX_BACKUP="$(backup_path "$REX_PROMPT")"
+  yellow "Backing up the existing Rex prompt to $REX_BACKUP"
+  mv "$REX_PROMPT" "$REX_BACKUP"
+fi
+ln -sf "$DOTFILES_DIR/config/rex/starship.toml" "$REX_PROMPT"
+
 # Symlink conf.d configuration files
 if [ -d "$DOTFILES_DIR/config/fish/conf.d" ]; then
   mkdir -p "$FISH_CONFIG_DIR/conf.d"

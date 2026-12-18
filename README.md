@@ -21,15 +21,19 @@ For a first pass that skips Git profile prompts and macOS preference changes:
 The default and `--core` installs include Rex and Fish. For just the terminal setup, use macOS 15 or later with Homebrew and the Xcode Command Line Tools installed. From the cloned repository, run
 
 ```bash
-brew install fish bat
+brew install fish bat starship
 brew install --cask rex-app font-jetbrains-mono-nerd-font
 ./scripts/fish.sh
 ./scripts/rex.swift
 ```
 
-Open Rex after setup, or quit and reopen it if already running. Fish becomes the login shell. In Rex, Fish and Tide use Catppuccin Mocha with rounded path and Git indicators, a 24-hour clock, and matching syntax colors in `bat`. Other terminals keep the base Tide settings.
+Open Rex after setup, or quit and reopen it if already running. Start a new tab with **⌘T** to load the updated Fish configuration in a fresh shell. For an existing idle shell, run `exec fish -l`.
 
-`scripts/rex.swift` applies the dark palette, JetBrainsMono Nerd Font Mono at 15 pt, and 8% extra line height. It merges the theme into Rex's local preferences and preserves other themes. Session data, hosts, and credentials stay on each Mac. The preference format was tested with Rex 1.0.1. If Rex changes it, use `--no-rex` to skip this step.
+Rex uses **Merino Dark** with JetBrains Mono Nerd Font Mono at **12 pt** and standard line spacing. The Fish prompt uses Starship’s **Catppuccin Powerline** preset with a 24-hour clock, Git status and command duration. Fish syntax highlighting and `bat` use Catppuccin Mocha. Other terminals keep Tide.
+
+Edit [config/rex/starship.toml](config/rex/starship.toml) to customize the prompt. The Fish installer links it to `~/.config/rex/starship.toml`, backing up any existing regular file there. Your global Starship configuration stays separate.
+
+`scripts/rex.swift` updates only the appearance, dark theme selection and typography in Rex’s macOS preferences. Imported themes, sessions and hosts stay intact. Use `--no-rex` to skip this step. The Fish configuration still installs unless you pass `--no-fish`.
 
 ## What's Included
 
@@ -39,7 +43,7 @@ Open Rex after setup, or quit and reopen it if already running. Fish becomes the
 ### Shell
 - **Fish** shell with:
   - **Fisher** plugin manager
-  - **Tide** v6 prompt
+  - **Starship** in Rex and **Tide** v6 in other terminals
   - **z** directory jumping
 
 ### CLI Tools
@@ -83,6 +87,8 @@ Open Rex after setup, or quit and reopen it if already running. Fish becomes the
 │   │   │   ├── tide.fish   # Tide prompt settings
 │   │   │   └── tide_rex.fish # Rex colors and prompt overrides
 │   │   └── functions/      # Custom Fish functions
+│   ├── rex/
+│   │   └── starship.toml   # Catppuccin Powerline prompt
 │   ├── zsh/
 │   │   ├── zshenv          # Zsh environment (all shells)
 │   │   └── zshrc           # Zsh interactive configuration

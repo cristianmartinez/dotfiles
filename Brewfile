@@ -3,6 +3,7 @@
 
 # CLI Tools
 brew "fish"
+brew "starship"
 brew "lazygit"
 brew "neovim"
 brew "direnv"
