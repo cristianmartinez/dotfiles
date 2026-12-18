@@ -30,6 +30,7 @@ cask "raycast"
 cask "google-chrome"
 cask "chatgpt"
 cask "ghostty"
+cask "rex-app"
 cask "cmux"
 cask "insomnia"
 cask "slack"
@@ -37,3 +38,4 @@ cask "zoom"
 
 # Fonts
 cask "font-hack-nerd-font"
+cask "font-jetbrains-mono-nerd-font"

@@ -51,7 +51,11 @@ if [ ! -f "$HOME/.config/fish/functions/fisher.fish" ]; then
   fish -c "curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher install jorgebucaran/fisher"
 fi
 
-fish -c "fisher install IlanCosman/tide@v6 jethrokuan/z" || true
+fish -c "fisher install IlanCosman/tide@v6 jethrokuan/z"
+if [ ! -f "$FISH_CONFIG_DIR/functions/_tide_2_line_prompt.fish" ]; then
+  red "Tide did not install. Check your connection and re-run scripts/fish.sh."
+  exit 1
+fi
 
 # Set Fish as default shell
 FISH_PATH="$(command -v fish)"

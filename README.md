@@ -5,7 +5,7 @@ Personal macOS development environment configuration.
 ## Quick Start
 
 ```bash
-git clone https://github.com/yourusername/dotfiles.git ~/.dotfiles
+git clone https://github.com/cristianmartinez/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
 ./install.sh
 ```
@@ -15,6 +15,21 @@ For a first pass that skips Git profile prompts and macOS preference changes:
 ```bash
 ./install.sh --core
 ```
+
+### Rex and Fish on another Mac
+
+The default and `--core` installs include Rex and Fish. For just the terminal setup, use macOS 15 or later with Homebrew and the Xcode Command Line Tools installed. From the cloned repository, run
+
+```bash
+brew install fish bat
+brew install --cask rex-app font-jetbrains-mono-nerd-font
+./scripts/fish.sh
+./scripts/rex.swift
+```
+
+Open Rex after setup, or quit and reopen it if already running. Fish becomes the login shell. In Rex, Fish and Tide use Catppuccin Mocha with rounded path and Git indicators, a 24-hour clock, and matching syntax colors in `bat`. Other terminals keep the base Tide settings.
+
+`scripts/rex.swift` applies the dark palette, JetBrainsMono Nerd Font Mono at 15 pt, and 8% extra line height. It merges the theme into Rex's local preferences and preserves other themes. Session data, hosts, and credentials stay on each Mac. The preference format was tested with Rex 1.0.1. If Rex changes it, use `--no-rex` to skip this step.
 
 ## What's Included
 
@@ -47,9 +62,11 @@ For a first pass that skips Git profile prompts and macOS preference changes:
 - Docker Desktop
 - Raycast
 - Google Chrome
+- Rex (terminal)
 - Ghostty (terminal)
 
 ### Fonts
+- JetBrains Mono Nerd Font
 - Hack Nerd Font
 
 ## Structure
@@ -63,7 +80,8 @@ For a first pass that skips Git profile prompts and macOS preference changes:
 │   │   ├── config.fish     # Fish interactive configuration
 │   │   ├── conf.d/
 │   │   │   ├── env.fish    # Environment (all shells)
-│   │   │   └── tide.fish   # Tide prompt settings
+│   │   │   ├── tide.fish   # Tide prompt settings
+│   │   │   └── tide_rex.fish # Rex colors and prompt overrides
 │   │   └── functions/      # Custom Fish functions
 │   ├── zsh/
 │   │   ├── zshenv          # Zsh environment (all shells)
@@ -87,7 +105,7 @@ Run `./install.sh` to:
 2. Install all packages from Brewfile
 3. Symlink Fish configuration
 4. Install Fisher and plugins
-5. Set Fish as default shell
+5. Set Fish as default shell and configure Rex appearance
 6. Install latest Node.js via mise
 7. Configure Git defaults
 
@@ -100,6 +118,7 @@ macOS preference changes are skipped by default. Run `./install.sh --with-macos`
 ./install.sh --with-macos    # Also apply macOS system preferences
 ./install.sh --no-git        # Skip Git profile setup
 ./install.sh --no-fish       # Skip Fish setup and default shell change
+./install.sh --no-rex        # Skip Rex preferences (casks still install)
 ./install.sh --no-homebrew   # Skip Homebrew and Brewfile packages
 ```
 

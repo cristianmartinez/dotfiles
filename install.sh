@@ -14,6 +14,7 @@ RUN_SHELL=true
 RUN_GIT=true
 RUN_CLAUDE=true
 RUN_FISH=true
+RUN_REX=true
 RUN_MISE=true
 RUN_MACOS=false
 
@@ -22,7 +23,7 @@ usage() {
 Usage: ./install.sh [options]
 
 Options:
-  --core          Run preflight, Homebrew, shell, Claude, Fish, and mise setup.
+  --core          Run preflight, Homebrew, shell, Claude, Fish, Rex, and mise setup.
                   Skips Git profile prompts and macOS preferences.
   --with-macos    Apply macOS system preferences. Skipped by default.
   --no-homebrew   Skip Homebrew install and Brewfile packages.
@@ -30,6 +31,7 @@ Options:
   --no-git        Skip Git profile setup.
   --no-claude     Skip Claude Code config symlinks.
   --no-fish       Skip Fish setup and default shell change.
+  --no-rex        Skip Rex appearance and font configuration.
   --no-mise       Skip Node.js setup via mise.
   -h, --help      Show this help.
 EOF
@@ -58,6 +60,9 @@ for arg in "$@"; do
       ;;
     --no-fish)
       RUN_FISH=false
+      ;;
+    --no-rex)
+      RUN_REX=false
       ;;
     --no-mise)
       RUN_MISE=false
@@ -91,10 +96,20 @@ green "==> Starting dotfiles setup"
 # Run installation scripts in order
 run_step "$RUN_PREFLIGHT" "preflight checks" "preflight.sh"
 run_step "$RUN_HOMEBREW" "Homebrew setup" "homebrew.sh"
+# The Homebrew step runs in a child shell. Make its tools visible on a new Mac.
+if ! command -v brew >/dev/null 2>&1; then
+  for brew_path in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    if [ -x "$brew_path" ]; then
+      eval "$("$brew_path" shellenv bash)"
+      break
+    fi
+  done
+fi
 run_step "$RUN_SHELL" "shell profile setup" "shell.sh"
 run_step "$RUN_GIT" "Git profile setup" "git.sh"
 run_step "$RUN_CLAUDE" "Claude Code setup" "claude.sh"
 run_step "$RUN_FISH" "Fish setup" "fish.sh"
+run_step "$RUN_REX" "Rex appearance" "rex.swift"
 run_step "$RUN_MISE" "mise setup" "mise.sh"
 run_step "$RUN_MACOS" "macOS preferences (use --with-macos to apply)" "macos.sh"
 
