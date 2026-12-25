@@ -127,6 +127,7 @@ Scripts detect existing blocks and replace content between markers, ensuring saf
 
 - Installs with Homebrew's official installer when `brew` is missing
 - Uses `brew shellenv` for the default prefix (`/opt/homebrew` on Apple Silicon, `/usr/local` on Intel)
+- `zshenv` runs for every agent command, so it writes out what `brew shellenv zsh` and `direnv hook zsh` print instead of starting them
 - Leaves cask app and caskroom locations at Homebrew defaults
 
 ## Common Commands

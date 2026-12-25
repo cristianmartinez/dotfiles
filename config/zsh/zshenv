@@ -7,10 +7,22 @@
 # ============================================================
 export PATH="$HOME/.local/bin:$PATH"
 
+# This file runs for every command an agent or script starts, so it writes out
+# what `brew shellenv zsh` prints instead of starting brew each time.
 if [ -x /opt/homebrew/bin/brew ]; then
-  eval "$(/opt/homebrew/bin/brew shellenv)"
+  export HOMEBREW_PREFIX="/opt/homebrew"
+  export HOMEBREW_CELLAR="/opt/homebrew/Cellar"
+  export HOMEBREW_REPOSITORY="/opt/homebrew"
+  fpath[1,0]="/opt/homebrew/share/zsh/site-functions"
+  export FPATH
+  export PATH="/opt/homebrew/bin:/opt/homebrew/sbin${PATH+:$PATH}"
+  # A leading colon keeps the default man pages; the trailing one, info pages.
+  [ -z "${MANPATH-}" ] || { export MANPATH="${MANPATH%"${MANPATH##*[!:]}"}"; export MANPATH=":${MANPATH#"${MANPATH%%[!:]*}"}"; }
+  export INFOPATH="/opt/homebrew/share/info:${INFOPATH:-}"
 elif [ -x /usr/local/bin/brew ]; then
-  eval "$(/usr/local/bin/brew shellenv)"
+  # Name the shell: where `ps` is blocked (Codex's sandbox), brew falls back to
+  # the login shell and prints fish code.
+  eval "$(/usr/local/bin/brew shellenv zsh)"
 fi
 
 # ============================================================
@@ -26,6 +38,18 @@ if command -v mise >/dev/null 2>&1; then
 fi
 
 # direnv - Load environment variables per directory
+# The same functions `direnv hook zsh` prints, without starting direnv.
 if command -v direnv >/dev/null 2>&1; then
-  eval "$(direnv hook zsh)"
+  _direnv_hook() {
+    trap -- '' SIGINT
+    eval "$(direnv export zsh)"
+    trap - SIGINT
+  }
+  typeset -ag precmd_functions chpwd_functions
+  if (( ! ${precmd_functions[(I)_direnv_hook]} )); then
+    precmd_functions=(_direnv_hook $precmd_functions)
+  fi
+  if (( ! ${chpwd_functions[(I)_direnv_hook]} )); then
+    chpwd_functions=(_direnv_hook $chpwd_functions)
+  fi
 fi
